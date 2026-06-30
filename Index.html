@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi Plan">
+<meta name="theme-color" content="#0d0f14">
+<title>Mi Plan · Rodrigo</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:#0d0f14;color:#dde2ee;font-family:system-ui,-apple-system,sans-serif;}
+input,textarea,button{font-family:inherit;}
+input:focus,textarea:focus{outline:none;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+// PWA manifest inline
+const m={name:"Mi Plan Alimentacion",short_name:"Mi Plan",start_url:".",display:"standalone",background_color:"#0d0f14",theme_color:"#0d0f14",icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230d0f14'/%3E%3Ctext y='.9em' font-size='80' x='10'%3E%F0%9F%A5%97%3C/text%3E%3C/svg%3E",sizes:"any",type:"image/svg+xml"}]};
+const b=new Blob([JSON.stringify(m)],{type:"application/json"});
+const l=document.createElement("link");l.rel="manifest";l.href=URL.createObjectURL(b);document.head.appendChild(l);
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script type="text/babel">
+const{useState,useEffect,useRef}=React;
+const LS={get:k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch{return null;}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}}};
+const DS=[{from:"Crema",to:"Yogur griego",reason:"Misma cremosidad, mas proteina"},{from:"Mantequilla",to:"Aceite de oliva",reason:"Grasa mas saludable"},{from:"Azucar",to:"Miel",reason:"IG mas bajo"},{from:"Harina blanca",to:"Avena molida",reason:"Mas fibra"},{from:"Arroz blanco",to:"Arroz integral",reason:"Mas fibra"},{from:"Leche entera",to:"Leche descremada",reason:"Menos grasa"},{from:"Queso crema",to:"Ricotta",reason:"Menos grasa"},{from:"Mayonesa",to:"Yogur griego",reason:"80% menos calorias"},{from:"Pan blanco",to:"Pan integral",reason:"Mas fibra"},{from:"Tocino",to:"Pavo en laminas",reason:"Menos grasa"},{from:"Crema acida",to:"Yogur griego",reason:"Identica funcion"},{from:"Carne molida grasa",to:"Carne molida magra",reason:"Menos grasa"},{from:"Aceite vegetal",to:"Aceite de oliva",reason:"Mejor perfil"}];
+const BK={D:[{id:"D-01",name:"Fajitas + huevo + pollo",kcal:420,prot:38,carbs:34,fat:14,time:"10 min",ing:["Fajitas medianas - 2 uds","Huevos - 2 uds","Pechuga de pollo - 80g","Tomate - 1 ud","Cebollin - 2 ramas"],prep:"Revolver huevos a fuego bajo. Agregar pollo desmenuzado. Calentar fajitas. Armar con tomate y cebollin."},{id:"D-02",name:"Fajitas + huevo revuelto",kcal:320,prot:18,carbs:28,fat:14,time:"7 min",ing:["Fajitas medianas - 2 uds","Huevos - 3 uds","Tomate - 1/2 ud"],prep:"Huevos revueltos a fuego bajo sin aceite. Calentar fajitas."},{id:"D-03",name:"Yogur griego + muesli",kcal:380,prot:24,carbs:58,fat:8,time:"2 min",ing:["Yogur griego 0% - 250g","Muesli sin azucar - 50g","Platano - 1 ud","Miel - 1 cdta"],prep:"Armar en bowl: yogur, muesli, fruta."},{id:"D-04",name:"Avena proteica con platano",kcal:520,prot:38,carbs:76,fat:8,time:"8 min",ing:["Avena - 80g","Leche descremada - 250ml","Whey Prostar - 1 scoop","Platano - 1 ud"],prep:"Cocer avena en leche. Agregar whey fuera del fuego. Coronar con platano."},{id:"D-05",name:"Overnight oats",kcal:480,prot:28,carbs:72,fat:10,time:"3 min (noche)",ing:["Avena - 80g","Yogur griego - 150g","Leche descremada - 100ml","Chia - 1 cda"],prep:"Mezclar la noche anterior. Refrigerar 6h minimo."},{id:"D-06",name:"Pancakes de avena",kcal:540,prot:26,carbs:80,fat:14,time:"15 min",ing:["Avena molida - 80g","Platano maduro - 1 ud","Huevos - 2 uds","Leche - 50ml"],prep:"Mezclar todo. Cocinar sin aceite, 2 min por lado."},{id:"D-07",name:"Batido whey + avena",kcal:420,prot:32,carbs:62,fat:6,time:"3 min",ing:["Whey Prostar - 1 scoop","Leche descremada - 300ml","Avena cruda - 40g","Platano - 1 ud"],prep:"Licuar todo."},{id:"D-08",name:"Tostadas con huevo y palta",kcal:460,prot:22,carbs:42,fat:22,time:"8 min",ing:["Pan integral - 2 rebanadas","Huevos - 2 uds","Palta - 1/2 ud","Tomate - 1/2 ud"],prep:"Huevos pochados. Palta aplastada sobre tostada."},{id:"D-09",name:"Revuelto de huevo con quinoa",kcal:430,prot:28,carbs:44,fat:14,time:"10 min",ing:["Huevos - 3 uds","Quinoa cocida - 100g","Espinaca - 1 punado","Tomate cherry - 6 uds"],prep:"Saltear espinaca y tomate. Agregar quinoa y huevos batidos."}],A:[{id:"A-01",name:"Gohan + pollo plancha",kcal:620,prot:52,carbs:78,fat:10,time:"15 min",ing:["Arroz cocido - 150g","Pechuga de pollo - 180g","Soya baja sodio - 1 cda","Ajo - 1 diente","Cebollin - 2 ramas"],prep:"Pollo con soya y ajo a la plancha. Servir sobre arroz con cebollin."},{id:"A-02",name:"Gohan + atun + palta",kcal:590,prot:46,carbs:72,fat:16,time:"5 min",ing:["Arroz cocido - 150g","Atun al agua - 1 lata","Palta - 1/2 ud","Limon - 1/2 ud","Soya - 1 cda"],prep:"Bowl poke. Arroz, atun, palta. Aderezar con limon y soya."},{id:"A-03",name:"Gohan + cerdo salteado",kcal:650,prot:48,carbs:74,fat:16,time:"15 min",ing:["Arroz cocido - 150g","Pulpa de cerdo - 180g","Pimenton - 1/2 ud","Soya - 2 cdtas","Jengibre - 1/2 cdta"],prep:"Cerdo en tiras a fuego alto con pimenton y soya. Sobre arroz."},{id:"A-04",name:"Gohan + salmon",kcal:660,prot:46,carbs:70,fat:22,time:"20 min",ing:["Arroz cocido - 150g","Filete salmon - 160g","Soya - 1 cda","Limon - 1/2 ud","Pepino - 1/2 ud"],prep:"Salmon al horno 15 min a 200C. Servir sobre arroz."},{id:"A-05",name:"Fideos bolonesa",kcal:670,prot:48,carbs:82,fat:12,time:"25 min",ing:["Fideos - 80g secos","Carne molida magra - 150g","Tomate - 2 uds","Cebolla - 1/2 ud","Ajo - 2 dientes"],prep:"Dorar carne. Tomate y cebolla 15 min. Mezclar con pasta."},{id:"A-06",name:"Fideos + atun + palta",kcal:620,prot:44,carbs:76,fat:14,time:"15 min",ing:["Fideos - 80g secos","Atun al agua - 1 lata","Palta - 1/2 ud","Cebollin","Limon - 1/2 ud"],prep:"Pasta fria con atun, palta y aderezo de limon."},{id:"A-07",name:"Lomo cerdo + papa",kcal:660,prot:52,carbs:50,fat:18,time:"30 min",ing:["Lomo de cerdo - 200g","Papa mediana - 1 ud","Limon - 1 ud","Ajo - 2 dientes","Romero"],prep:"Marinar cerdo. Horno 200C 25 min con papa."},{id:"A-08",name:"Lentejas con arroz",kcal:580,prot:32,carbs:96,fat:4,time:"20 min",ing:["Lentejas cocidas - 200g","Arroz cocido - 100g","Zanahoria - 1 ud","Cebolla - 1/2 ud","Comino"],prep:"Sofrito. Lentejas con caldo y zanahoria. Servir con arroz."},{id:"A-09",name:"Garbanzos + pollo",kcal:640,prot:54,carbs:46,fat:14,time:"15 min",ing:["Garbanzos cocidos - 150g","Pechuga de pollo - 150g","Espinaca - 1 punado","Tomate cherry - 8 uds"],prep:"Saltear pollo. Agregar garbanzos y verduras."},{id:"A-10",name:"Pollo al curry con arroz",kcal:670,prot:54,carbs:78,fat:14,time:"20 min",ing:["Pechuga de pollo - 200g","Arroz cocido - 150g","Leche de coco light - 100ml","Curry - 1 cda","Cebolla - 1/2 ud"],prep:"Sofrito. Pollo con curry y leche de coco 12 min. Sobre arroz."},{id:"A-11",name:"Salmon al horno + papa",kcal:660,prot:46,carbs:52,fat:22,time:"20 min",ing:["Salmon - 180g","Papa mediana - 1 ud","Limon - 1 ud","Eneldo","Aceite oliva - 1 cdta"],prep:"Horno 200C. Salmon 15 min. Papa asada junto."},{id:"A-12",name:"Wok cerdo + fideos",kcal:650,prot:46,carbs:76,fat:16,time:"20 min",ing:["Pulpa de cerdo - 160g","Fideos de arroz - 80g","Pimenton - 1/2 ud","Brocoli - 100g","Soya - 2 cdtas"],prep:"Cerdo a fuego alto. Saltear verduras y fideos. Soya al final."},{id:"A-13",name:"Cazuela de pollo",kcal:620,prot:48,carbs:72,fat:12,time:"40 min",ing:["Trutro sin piel - 200g","Papa - 1 ud","Choclo - 1/2 ud","Zapallo - 1 trozo","Zanahoria - 1 ud","Arroz - 50g"],prep:"Hervir todo junto 35 min."},{id:"A-14",name:"Posta plancha + camote",kcal:600,prot:50,carbs:58,fat:14,time:"25 min",ing:["Posta - 180g","Camote - 200g","Ajo + comino","Aceite oliva - 1 cdta"],prep:"Camote al horno 25 min. Posta a la plancha."},{id:"A-15",name:"Pavo molido con quinoa",kcal:590,prot:52,carbs:56,fat:14,time:"20 min",ing:["Pavo molido - 180g","Quinoa cocida - 150g","Pimenton + cebolla","Tomate - 1 ud"],prep:"Dorar pavo con verduras. Servir sobre quinoa."},{id:"A-16",name:"Jurel plancha + arroz",kcal:580,prot:48,carbs:62,fat:14,time:"15 min",ing:["Jurel - 180g","Arroz cocido - 130g","Betarraga cocida - 100g","Limon + cilantro"],prep:"Jurel a la plancha. Servir con arroz y betarraga."}],C:[{id:"C-01",name:"Tortilla claras + verduras",kcal:380,prot:36,carbs:8,fat:16,time:"10 min",ing:["Claras - 5 uds","Huevo entero - 1 ud","Champinones - 1/2 taza","Pimenton - 1/4 ud","Queso bajo grasa - 30g"],prep:"Saltear verduras. Claras y huevo encima. Queso al cuajar, doblar."},{id:"C-02",name:"Gohan + atun ligero",kcal:440,prot:38,carbs:48,fat:8,time:"5 min",ing:["Arroz cocido - 100g","Atun al agua - 1 lata","Cebollin - 2 ramas","Soya - 1 cdta"],prep:"Porcion reducida de arroz. Atun aderezado. Cena express."},{id:"C-03",name:"Sopa pollo + fideos",kcal:420,prot:40,carbs:46,fat:6,time:"20 min",ing:["Pechuga de pollo - 150g","Fideos finos - 60g","Zanahoria + apio + cebolla","Caldo bajo sodio - 500ml"],prep:"Caldo con verduras 10 min. Pollo y fideos 8 min mas."},{id:"C-04",name:"Fideos con atun frio",kcal:500,prot:42,carbs:62,fat:8,time:"15 min",ing:["Fideos - 70g","Atun al agua - 1 lata","Tomate - 1 ud","Cebollin","Limon - 1/2 ud"],prep:"Pasta fria con atun y aderezo."},{id:"C-05",name:"Merluza + pure coliflor",kcal:420,prot:44,carbs:28,fat:8,time:"20 min",ing:["Merluza - 200g","Coliflor - 300g","Papa - 1/2 ud","Leche descremada - 50ml"],prep:"Pure de coliflor y papa. Merluza al vapor 5 min."},{id:"C-06",name:"Huevos + tostada + palta",kcal:440,prot:24,carbs:38,fat:20,time:"8 min",ing:["Huevos - 3 uds","Pan integral - 2 rebanadas","Palta - 1/2 ud","Tomate cherry - 6 uds"],prep:"Huevos revueltos suaves. Palta sobre tostada."},{id:"C-07",name:"Wrap de pollo",kcal:480,prot:42,carbs:44,fat:12,time:"5 min",ing:["Tortilla integral - 1 grande","Pollo desmenuzado - 150g","Lechuga + tomate + pepino","Yogur griego - 50g"],prep:"Aderezo yogur-limon-ajo. Wrap con pollo y verduras."},{id:"C-08",name:"Lentejas + huevo pochado",kcal:460,prot:34,carbs:52,fat:12,time:"15 min",ing:["Lentejas cocidas - 180g","Huevos - 2 uds","Tomate + cebolla + ajo","Comino"],prep:"Lentejas con sofrito. Huevos pochados encima."},{id:"C-09",name:"Cerdo al limon + ensalada",kcal:460,prot:46,carbs:8,fat:18,time:"15 min",ing:["Pulpa de cerdo - 180g","Limon - 1 ud","Ajo - 2 dientes","Ensalada mixta","Aceite oliva - 1 cdta"],prep:"Cerdo marinado a la plancha. Con ensalada."},{id:"C-10",name:"Salmon + garbanzos",kcal:540,prot:50,carbs:30,fat:22,time:"15 min",ing:["Salmon - 160g","Garbanzos - 120g","Espinaca + tomate cherry","Limon + aceite oliva"],prep:"Salmon a la plancha. Garbanzos salteados con espinaca."}],Col:[{id:"COL-01",name:"Whey post-entrenamiento",kcal:240,prot:33,carbs:18,fat:4,time:"2 min",ing:["Whey Prostar - 1 scoop","Leche descremada - 250ml","Platano - 1/2 ud"],prep:"30-60 min post-entrenamiento."},{id:"COL-02",name:"Yogur griego + frutos secos",kcal:320,prot:22,carbs:28,fat:12,time:"1 min",ing:["Yogur griego 0% - 200g","Almendras o nueces - 20g","Miel - 1 cdta"],prep:"Sin preparacion."},{id:"COL-03",name:"Atun + galletas de arroz",kcal:300,prot:34,carbs:24,fat:4,time:"2 min",ing:["Atun al agua - 1 lata","Galletas de arroz - 4 uds","Limon + cilantro"],prep:"Atun con limon sobre galletas."},{id:"COL-04",name:"Manzana + mantequilla mani",kcal:280,prot:8,carbs:34,fat:12,time:"2 min",ing:["Manzana grande - 1 ud","Mantequilla de mani - 1.5 cdas"],prep:"Manzana en gajos con mantequilla de mani."},{id:"COL-05",name:"Queso cottage + fruta",kcal:260,prot:28,carbs:18,fat:4,time:"1 min",ing:["Queso cottage - 200g","Frutilla o kiwi - 1/2 taza"],prep:"Alta proteina, baja grasa."},{id:"COL-06",name:"Mix frutos secos + fruta",kcal:300,prot:8,carbs:30,fat:16,time:"0 min",ing:["Nueces + almendras - 30g","Naranja o pera - 1 ud"],prep:"Portable, sin refrigeracion."},{id:"COL-07",name:"Yogur + chia + miel",kcal:280,prot:24,carbs:22,fat:6,time:"3 min",ing:["Yogur griego 0% - 200g","Chia - 1 cda","Miel - 1 cdta"],prep:"Reposar 5 min para que la chia gelifique."},{id:"COL-08",name:"Huevos duros + fruta",kcal:240,prot:18,carbs:20,fat:11,time:"12 min",ing:["Huevos - 2 uds","Manzana o pera - 1 ud"],prep:"Hervir huevos 10 min."}]};
+const DW=[{D:"D-01",A:"A-01",C:"C-01",Col:"COL-01",cheat:false},{D:"D-03",A:"A-05",C:"C-06",Col:"COL-02",cheat:false},{D:"D-02",A:"A-08",C:"C-03",Col:"COL-03",cheat:false},{D:"D-04",A:"A-02",C:"C-04",Col:"COL-01",cheat:false},{D:"D-09",A:"A-15",C:"C-05",Col:"COL-04",cheat:false},{D:"D-06",A:"A-13",C:"C-07",Col:"COL-06",cheat:false},{D:"D-05",A:"A-16",C:"C-10",Col:"COL-05",cheat:false}];
+const DAYS=["Lunes","Martes","Miercoles","Jueves","Viernes","Sabado","Domingo"];
+const TYPES=["D","A","C","Col"];
+const TL={D:"Desayuno",A:"Almuerzo",C:"Cena",Col:"Colacion"};
+const TC={D:"#ff6b6b",A:"#74b9ff",C:"#ffd166",Col:"#a29bfe"};
+const TB={D:"rgba(255,107,107,0.13)",A:"rgba(116,185,255,0.13)",C:"rgba(255,209,102,0.13)",Col:"rgba(162,155,254,0.13)"};
+const TBR={D:"rgba(255,107,107,0.3)",A:"rgba(116,185,255,0.3)",C:"rgba(255,209,102,0.3)",Col:"rgba(162,155,254,0.3)"};
+const S={bg:"#0d0f14",s1:"#141720",s2:"#1a1e2a",s3:"#1f2433",t:"#dde2ee",m:"#6e7894",d:"#3a4058",a:"#c8f135",ch:"#ff8c42",bl:"#ff4757"};
+const SUGS=["Pechuga de pollo","Lomo de cerdo","Pulpa de cerdo","Carne molida magra","Posta","Pavo molido","Salmon","Merluza","Jurel","Atun al agua","Huevos","Yogur griego 0%","Queso cottage","Ricotta","Whey Prostar","Arroz","Quinoa","Fideos","Avena","Muesli","Papa","Camote","Lentejas","Garbanzos","Palta","Tomate","Cebollin","Pimenton","Espinaca","Brocoli","Champinones","Betarraga","Limon","Ajo","Leche descremada","Chia","Fajitas","Pan integral","Galletas de arroz","Frutos secos","Mantequilla de mani","Miel","Soya","Aceite de oliva","Curry en polvo"];
+function rand(a){return a[Math.floor(Math.random()*a.length)];}
+function applySubs(ings,bl,subs){return ings.map(line=>{const low=line.toLowerCase();const bm=bl.find(b=>low.includes(b.toLowerCase()));if(!bm)return{t:line,s:false,b:false};const sub=subs.find(s=>s.from.toLowerCase()===bm.toLowerCase());if(sub)return{t:line.replace(new RegExp(bm,"gi"),sub.to),s:true,sf:bm,st:sub.to};return{t:line,s:false,b:true,bw:bm};});}
+function usable(meal,bl,subs){return meal.ing.every(line=>{const b=bl.find(x=>line.toLowerCase().includes(x.toLowerCase()));if(!b)return true;return subs.some(s=>s.from.toLowerCase()===b.toLowerCase());});}
+const OV={position:"fixed",inset:0,background:"rgba(0,0,0,0.85)",zIndex:100,display:"flex",alignItems:"flex-end",justifyContent:"center"};
+const SH={background:"#0f1117",borderRadius:"18px 18px 0 0",width:"100%",maxWidth:600,maxHeight:"90vh",display:"flex",flexDirection:"column",border:"1px solid rgba(255,255,255,0.08)",borderBottom:"none"};
+const CB={background:"rgba(255,255,255,0.07)",border:"none",color:"#6e7894",width:32,height:32,borderRadius:"50%",cursor:"pointer",fontSize:18,lineHeight:"32px",textAlign:"center",flexShrink:0};
+const INP={background:"#1a1e2a",border:"1px solid rgba(255,255,255,0.08)",borderRadius:9,padding:"10px 12px",color:"#dde2ee",fontSize:14,outline:"none",fontFamily:"inherit",width:"100%"};
+const LBL={fontSize:10,color:"#3a4058",fontFamily:"monospace",textTransform:"uppercase",letterSpacing:"0.08em",marginBottom:5,display:"block",marginTop:14};
+function mt(c){return{fontSize:10,background:"#1f2433",borderRadius:8,padding:"2px 8px",color:c};}
+function ps(active,color){return{background:active?(color||S.a):S.s1,border:"1px solid "+(active?(color||S.a):"rgba(255,255,255,0.07)"),color:active?(color?"#fff":"#0d0f14"):S.m,borderRadius:20,padding:"7px 16px",cursor:"pointer",fontSize:13,fontWeight:active?600:400,fontFamily:"inherit",whiteSpace:"nowrap"};}
+
+function Settings({ak,setAk,onClose}){
+  const[v,setV]=useState(ak||"");
+  return <div onClick={onClose} style={OV}><div onClick={e=>e.stopPropagation()} style={SH}>
+    <div style={{padding:"18px",borderBottom:"1px solid rgba(255,255,255,0.06)",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+      <div style={{fontSize:16,fontWeight:600}}>Configuracion</div>
+      <button onClick={onClose} style={CB}>x</button>
+    </div>
+    <div style={{padding:"20px 18px 32px",overflowY:"auto"}}>
+      <div style={{background:"rgba(162,155,254,0.08)",border:"1px solid rgba(162,155,254,0.2)",borderRadius:12,padding:"14px",marginBottom:20}}>
+        <div style={{fontSize:13,fontWeight:600,color:"#a29bfe",marginBottom:8}}>Asistente IA</div>
+        <div style={{fontSize:12,color:S.m,lineHeight:1.8}}>
+          Para usar el asistente IA necesitas una API key de Anthropic (gratis para registrarse, ~$2-5/mes de uso real).<br/><br/>
+          1. Ve a console.anthropic.com<br/>
+          2. Crea cuenta o entra<br/>
+          3. API Keys - crear nueva<br/>
+          4. Pega aqui la key (empieza con sk-ant-)
+        </div>
+      </div>
+      <span style={LBL}>API Key de Anthropic</span>
+      <input type="password" value={v} onChange={e=>setV(e.target.value)} placeholder="sk-ant-api03-..." style={{...INP,fontFamily:"monospace",fontSize:12,marginBottom:8}}/>
+      <div style={{fontSize:11,color:S.d,marginBottom:16,lineHeight:1.6}}>Se guarda solo en este dispositivo (localStorage). Solo se envia a Anthropic al usar el asistente.</div>
+      <button onClick={()=>{setAk(v.trim());LS.set("apikey",v.trim());onClose();}} style={{width:"100%",background:v.trim()?S.a:S.s3,color:v.trim()?"#0d0f14":S.d,border:"none",borderRadius:10,padding:"13px",cursor:v.trim()?"pointer":"default",fontSize:14,fontWeight:600}}>
+        {v.trim()?"Guardar API Key":"Ingresa una API key"}
+      </button>
+      {ak&&<button onClick={()=>{setAk("");LS.set("apikey","");onClose();}} style={{width:"100%",marginTop:8,background:"rgba(255,71,87,0.1)",border:"1px solid rgba(255,71,87,0.2)",color:S.bl,borderRadius:10,padding:"11px",cursor:"pointer",fontSize:13}}>Eliminar API key</button>}
+    </div>
+  </div></div>;
+}
+
+function AIA({bank,week,bl,subs,ak,onSave,onClose,toast}){
+  const[msgs,setMsgs]=useState([{r:"a",t:"Hola Rodrigo! Puedo sugerirte recetas nuevas, analizar tu semana o responder dudas sobre tu plan. Que necesitas?"}]);
+  const[inp,setInp]=useState("");
+  const[load,setLoad]=useState(false);
+  const[recs,setRecs]=useState([]);
+  const ref=useRef(null);
+  useEffect(()=>{ref.current?.scrollIntoView({behavior:"smooth"});},[msgs,recs,load]);
+  function ctx(){
+    const ws=week.map((d,i)=>{if(d.cheat)return DAYS[i]+": Dia libre";return DAYS[i]+": D="+bank.D.find(m=>m.id===d.D)?.name+", A="+bank.A.find(m=>m.id===d.A)?.name+", C="+bank.C.find(m=>m.id===d.C)?.name+", Col="+bank.Col.find(m=>m.id===d.Col)?.name;}).join("\n");
+    return"Eres asistente nutricional de Rodrigo, hombre chileno 36 anos, 65kg, 20% grasa, meta deficit calorico para bajar a ~14% grasa. Objetivo: ~2050 kcal/dia, 130g proteina. Entrena 4 dias/semana.\n\nSEMANA ACTUAL:\n"+ws+"\n\nBloqueados: "+(bl.length?bl.join(", "):"ninguno")+"\n\nREGLAS:\n1. Si piden recetas, proponer MAXIMO 3 en JSON al final: ###RECIPES###[{"name":"...","type":"A","kcal":600,"prot":48,"carbs":70,"fat":14,"time":"20 min","ing":["ingrediente - cantidad"],"prep":"pasos..."}]###END###\n2. Respetar ingredientes bloqueados.\n3. Ingredientes accesibles en Chile: pollo, cerdo, atun, salmon, arroz, fideos, legumbres, etc.\n4. Responder en espanol, directo y conciso.";
+  }
+  async function send(){
+    if(!inp.trim()||load)return;
+    if(!ak){toast("Configura tu API key en Ajustes");return;}
+    const um={r:"u",t:inp.trim()};setMsgs(p=>[...p,um]);setInp("");setLoad(true);setRecs([]);
+    try{
+      const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":ak,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-haiku-4-5-20251001",max_tokens:1000,system:ctx(),messages:[...msgs,um].map(m=>({role:m.r==="u"?"user":"assistant",content:m.t}))})});
+      const data=await res.json();
+      if(data.error){setMsgs(p=>[...p,{r:"a",t:"Error: "+data.error.message}]);setLoad(false);return;}
+      const raw=data.content?.[0]?.text||"Sin respuesta.";
+      let clean=raw;
+      const rm=raw.match(/###RECIPES###([\s\S]*?)###END###/);
+      if(rm){clean=raw.replace(/###RECIPES###[\s\S]*?###END###/,"").trim();try{const p=JSON.parse(rm[1].trim());setRecs(Array.isArray(p)?p:[p]);}catch{}}
+      setMsgs(p=>[...p,{r:"a",t:clean}]);
+    }catch{setMsgs(p=>[...p,{r:"a",t:"Error de conexion. Verifica tu API key e internet."}]);}
+    setLoad(false);
+  }
+  const QP=["Receta con pollo y espinaca","Receta rapida con cerdo","Como va mi proteina esta semana?","Algo facil para el sabado"];
+  return <div onClick={onClose} style={{...OV,zIndex:150}}><div onClick={e=>e.stopPropagation()} style={{...SH,maxHeight:"92vh"}}>
+    <div style={{padding:"16px 18px 12px",borderBottom:"1px solid rgba(255,255,255,0.06)",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+      <div>
+        <div style={{fontSize:10,color:"#a29bfe",fontFamily:"monospace",textTransform:"uppercase",marginBottom:3}}>Asistente IA - {ak?"listo":"sin API key"}</div>
+        <div style={{fontSize:16,fontWeight:600}}>Asistente nutricional</div>
+      </div>
+      <button onClick={onClose} style={CB}>x</button>
+    </div>
+    {!ak&&<div style={{margin:"10px 14px 0",background:"rgba(255,140,66,0.1)",border:"1px solid rgba(255,140,66,0.3)",borderRadius:10,padding:"10px 13px",fontSize:12,color:S.ch}}>Configura tu API key en el ajuste (icono engranaje) del header.</div>}
+    <div style={{flex:1,overflowY:"auto",padding:"14px 16px",display:"flex",flexDirection:"column",gap:10}}>
+      {msgs.map((m,i)=><div key={i} style={{display:"flex",justifyContent:m.r==="u"?"flex-end":"flex-start"}}><div style={{maxWidth:"85%",background:m.r==="u"?"rgba(162,155,254,0.15)":S.s2,border:"1px solid "+(m.r==="u"?"rgba(162,155,254,0.3)":"rgba(255,255,255,0.06)"),borderRadius:12,padding:"10px 13px",fontSize:13,color:S.t,lineHeight:1.6,whiteSpace:"pre-wrap"}}>{m.t}</div></div>)}
+      {load&&<div style={{display:"flex"}}><div style={{background:S.s2,border:"1px solid rgba(255,255,255,0.06)",borderRadius:12,padding:"10px 16px",fontSize:13,color:S.m}}>pensando...</div></div>}
+      {recs.length>0&&<div style={{background:S.s1,border:"1px solid rgba(162,155,254,0.2)",borderRadius:14,padding:14}}>
+        <div style={{fontSize:10,color:"#a29bfe",fontFamily:"monospace",textTransform:"uppercase",marginBottom:10}}>Elige cual guardar</div>
+        {recs.map((r,i)=><div key={i} style={{background:S.s2,border:"1px solid rgba(255,255,255,0.07)",borderRadius:10,padding:"11px 13px",marginBottom:8}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:8,marginBottom:6}}>
+            <div>
+              <div style={{fontSize:13,fontWeight:600,marginBottom:4}}>{r.name}</div>
+              <div style={{display:"flex",gap:5,flexWrap:"wrap"}}>
+                <span style={mt(TC[r.type]||S.a)}>{r.kcal} kcal</span>
+                <span style={mt("#74b9ff")}>P: {r.prot}g</span>
+                <span style={mt(S.m)}>{r.time}</span>
+                <span style={mt(TC[r.type]||S.a)}>{TL[r.type]||r.type}</span>
+              </div>
+            </div>
+            <button onClick={()=>{onSave(r);setRecs(p=>p.filter((_,j)=>j!==i));toast(r.name+" guardada");}} style={{background:"rgba(200,241,53,0.15)",border:"1px solid rgba(200,241,53,0.3)",color:S.a,borderRadius:10,padding:"7px 12px",cursor:"pointer",fontSize:11,fontFamily:"monospace",flexShrink:0}}>Guardar</button>
+          </div>
+          <div style={{display:"flex",flexWrap:"wrap",gap:4,marginBottom:6}}>{(r.ing||[]).map((ing,k)=><span key={k} style={{fontSize:11,color:S.m,background:S.s3,borderRadius:6,padding:"2px 7px"}}>{ing}</span>)}</div>
+          <div style={{fontSize:11,color:S.d,lineHeight:1.5,fontStyle:"italic"}}>{r.prep}</div>
+        </div>)}
+      </div>}
+      <div ref={ref}/>
+    </div>
+    <div style={{padding:"10px 14px 16px",borderTop:"1px solid rgba(255,255,255,0.06)"}}>
+      <div style={{display:"flex",gap:5,flexWrap:"wrap",marginBottom:10}}>
+        {QP.map(s=><button key={s} onClick={()=>setInp(s)} style={{background:S.s2,border:"1px solid rgba(255,255,255,0.07)",color:S.m,borderRadius:10,padding:"5px 10px",cursor:"pointer",fontSize:12,fontFamily:"inherit"}}>{s}</button>)}
+      </div>
+      <div style={{display:"flex",gap:8}}>
+        <input value={inp} onChange={e=>setInp(e.target.value)} onKeyDown={e=>e.key==="Enter"&&!e.shiftKey&&send()} placeholder="Escribe tu consulta..." style={{...INP,flex:1}} disabled={load}/>
+        <button onClick={send} disabled={load||!inp.trim()} style={{background:load||!inp.trim()?"rgba(162,155,254,0.08)":"rgba(162,155,254,0.2)",border:"1px solid rgba(162,155,254,0.3)",color:"#a29bfe",borderRadius:9,padding:"10px 16px",cursor:load||!inp.trim()?"default":"pointer",fontSize:14,fontWeight:600}}>-&gt;</button>
+      </div>
+    </div>
+  </div></div>;
+}
+
+function Picker({type,meals,cur,bl,subs,onSel,onClose}){
+  const c=TC[type];
+  return <div onClick={onClose} style={{...OV,zIndex:200}}><div onClick={e=>e.stopPropagation()} style={SH}>
+    <div style={{padding:"16px 18px 12px",borderBottom:"1px solid rgba(255,255,255,0.06)",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+      <div><div style={{fontSize:10,color:c,fontFamily:"monospace",textTransform:"uppercase",marginBottom:3}}>Elegir {TL[type]}</div><div style={{fontSize:15,fontWeight:600}}>{meals.length} opciones</div></div>
+      <button onClick={onClose} style={CB}>x</button>
+    </div>
+    <div style={{overflowY:"auto",padding:"12px 14px 28px",display:"flex",flexDirection:"column",gap:8}}>
+      {meals.map(m=>{
+        const u=usable(m,bl,subs);
+        const hs=m.ing.some(l=>bl.some(b=>l.toLowerCase().includes(b.toLowerCase())));
+        return <div key={m.id} onClick={()=>onSel(m.id)} style={{background:m.id===cur?c+"18":S.s2,border:"1px solid "+(m.id===cur?c+"44":"rgba(255,255,255,0.06)"),borderRadius:12,padding:"12px 14px",cursor:"pointer",opacity:u?1:0.4}}>
+          <div style={{display:"flex",justifyContent:"space-between",gap:8,marginBottom:6}}>
+            <div style={{fontSize:14,fontWeight:600}}>{m.name}{m.custom&&<span style={{fontSize:10,color:c,marginLeft:6}}>tuya</span>}{hs&&u&&<span style={{fontSize:10,color:S.a,marginLeft:6}}>sustituido</span>}{!u&&<span style={{fontSize:10,color:S.bl,marginLeft:6}}>bloqueado</span>}</div>
+            {m.id===cur&&<span style={{color:c}}>v</span>}
+          </div>
+          <div style={{display:"flex",gap:5,flexWrap:"wrap",marginBottom:6}}>
+            <span style={mt(c)}>{m.kcal} kcal</span><span style={mt("#74b9ff")}>P: {m.prot}g</span><span style={mt(S.m)}>{m.time}</span>
+          </div>
+          <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
+            {m.ing.map((ing,i)=>{const isB=bl.some(b=>ing.toLowerCase().includes(b.toLowerCase()));return<span key={i} style={{fontSize:11,color:isB?S.bl:S.m,background:S.s3,borderRadius:6,padding:"2px 7px",border:isB?"1px solid rgba(255,71,87,0.3)":"none"}}>{ing}</span>;})}
+          </div>
+        </div>;
+      })}
+    </div>
+  </div></div>;
+}
+
+function DayM({day,di,bank,bl,subs,onChange,onRand,onCheat,onPick,onClose}){
+  function gsub(t,id){const m=bank[t]?.find(x=>x.id===id);if(!m)return null;const det=applySubs(m.ing,bl,subs);return{...m,ing:det.map(d=>d.t),det};}
+  const kc=day.cheat?null:TYPES.reduce((s,t)=>s+(bank[t]?.find(m=>m.id===day[t])?.kcal||0),0);
+  const pr=day.cheat?null:TYPES.reduce((s,t)=>s+(bank[t]?.find(m=>m.id===day[t])?.prot||0),0);
+  return <div onClick={onClose} style={OV}><div onClick={e=>e.stopPropagation()} style={SH}>
+    <div style={{padding:"16px 18px 14px",borderBottom:"1px solid rgba(255,255,255,0.06)"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:10}}>
+        <div><div style={{fontSize:10,color:S.d,fontFamily:"monospace",marginBottom:3}}>Dia {di+1}</div><div style={{fontSize:18,fontWeight:600}}>{DAYS[di]}</div></div>
+        <button onClick={onClose} style={CB}>x</button>
+      </div>
+      <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+        <button onClick={()=>onCheat(di)} style={{background:day.cheat?"rgba(255,140,66,0.18)":"rgba(255,140,66,0.08)",border:"1px solid rgba(255,140,66,0.3)",color:S.ch,borderRadius:14,padding:"7px 13px",cursor:"pointer",fontSize:12,fontFamily:"monospace"}}>{day.cheat?"Dia libre activo":"Dia libre"}</button>
+        {!day.cheat&&<button onClick={()=>onRand(di)} style={{background:"rgba(200,241,53,0.1)",border:"1px solid rgba(200,241,53,0.25)",color:S.a,borderRadius:14,padding:"7px 13px",cursor:"pointer",fontSize:12,fontFamily:"monospace"}}>Aleatorio</button>}
+      </div>
+      {!day.cheat&&<div style={{display:"flex",gap:6,marginTop:10}}><span style={mt(S.a)}>{kc} kcal</span><span style={mt("#74b9ff")}>P: {pr}g</span></div>}
+    </div>
+    <div style={{overflowY:"auto",padding:"12px 14px 32px"}}>
+      {day.cheat?<div style={{textAlign:"center",padding:"40px 20px"}}><div style={{fontSize:48,marginBottom:12}}>!</div><div style={{fontSize:15,fontWeight:600,color:S.ch,marginBottom:6}}>Dia libre</div><div style={{fontSize:13,color:S.m,lineHeight:1.6}}>Come lo que quieras. No cuenta en tu promedio.</div></div>:(
+        <div style={{display:"flex",flexDirection:"column",gap:10}}>
+          {TYPES.map(t=>{const meal=gsub(t,day[t]);if(!meal)return null;const c=TC[t];const hs=meal.det?.some(d=>d.s);return(
+            <div key={t} style={{background:S.s1,border:"1px solid "+(hs?"rgba(200,241,53,0.2)":"rgba(255,255,255,0.06)"),borderRadius:14,overflow:"hidden"}}>
+              <div style={{padding:"12px 14px 10px",borderBottom:"1px solid rgba(255,255,255,0.05)"}}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:8}}>
+                  <div style={{flex:1}}>
+                    <div style={{fontSize:9,color:c,fontFamily:"monospace",textTransform:"uppercase",letterSpacing:"0.1em",marginBottom:3}}>{TL[t]}{meal.custom?" tuya":""}{hs?" sustituido":""}</div>
+                    <div style={{fontSize:14,fontWeight:600,marginBottom:5}}>{meal.name}</div>
+                    <div style={{display:"flex",gap:5,flexWrap:"wrap"}}>
+                      <span style={mt(c)}>{meal.kcal} kcal</span><span style={mt("#74b9ff")}>P: {meal.prot}g</span><span style={mt("#ffd166")}>C: {meal.carbs}g</span><span style={mt(S.m)}>{meal.time}</span>
+                    </div>
+                  </div>
+                  <button onClick={()=>onPick(t)} style={{background:TB[t],border:"1px solid "+TBR[t],color:c,borderRadius:14,padding:"7px 12px",cursor:"pointer",fontSize:12,fontFamily:"monospace",flexShrink:0}}>Cambiar</button>
+                </div>
+              </div>
+              <div style={{padding:"10px 14px 12px"}}>
+                <div style={{fontSize:9,color:S.d,fontFamily:"monospace",textTransform:"uppercase",marginBottom:7}}>Ingredientes</div>
+                <div style={{display:"flex",flexDirection:"column",gap:4,marginBottom:10}}>
+                  {meal.det?.map((ing,k)=><div key={k} style={{display:"flex",alignItems:"baseline",gap:8}}>
+                    <div style={{width:5,height:5,borderRadius:"50%",background:ing.s?S.a:ing.b?S.bl:c,flexShrink:0,marginTop:6}}/>
+                    <span style={{fontSize:13,color:ing.s?S.a:ing.b?S.bl:S.t}}>{ing.t}{ing.s&&<span style={{fontSize:10,color:S.m,marginLeft:6}}>era {ing.sf}</span>}</span>
+                  </div>)}
+                </div>
+                <div style={{background:S.s2,borderRadius:8,padding:"10px 12px",borderLeft:"2px solid "+c}}>
+                  <div style={{fontSize:9,color:S.d,fontFamily:"monospace",textTransform:"uppercase",marginBottom:4}}>Preparacion</div>
+                  <div style={{fontSize:13,color:S.m,lineHeight:1.6}}>{meal.prep}</div>
+                </div>
+              </div>
+            </div>
+          );})}
+        </div>
+      )}
+    </div>
+  </div></div>;
+}
+
+function AddR({onSave,onClose}){
+  const[f,setF]=useState({name:"",type:"A",kcal:"",prot:"",carbs:"",fat:"",time:"",ing:"",prep:""});
+  const up=(k,v)=>setF(p=>({...p,[k]:v}));
+  const ok=f.name.trim()&&f.ing.trim()&&f.prep.trim();
+  return <div onClick={onClose} style={{...OV,zIndex:300}}><div onClick={e=>e.stopPropagation()} style={SH}>
+    <div style={{padding:"16px 18px 12px",borderBottom:"1px solid rgba(255,255,255,0.06)",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+      <div style={{fontSize:16,fontWeight:600}}>Nueva receta</div>
+      <button onClick={onClose} style={CB}>x</button>
+    </div>
+    <div style={{overflowY:"auto",padding:"14px 16px 32px"}}>
+      <span style={LBL}>Nombre</span>
+      <input style={INP} value={f.name} onChange={e=>up("name",e.target.value)} placeholder="Ej: Pollo con espinaca"/>
+      <span style={LBL}>Tipo</span>
+      <div style={{display:"flex",gap:5}}>
+        {TYPES.map(t=><button key={t} onClick={()=>up("type",t)} style={{flex:1,background:f.type===t?TC[t]:S.s2,color:f.type===t?"#0d0f14":S.m,border:"1px solid "+(f.type===t?TC[t]:"rgba(255,255,255,0.08)"),borderRadius:9,padding:"9px 4px",cursor:"pointer",fontSize:12,fontWeight:f.type===t?600:400,fontFamily:"inherit"}}>{TL[t]}</button>)}
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginTop:14}}>
+        {[["kcal","Calorias"],["prot","Proteina (g)"],["carbs","Carbos (g)"],["fat","Grasas (g)"]].map(([k,l])=><div key={k}><span style={LBL}>{l}</span><input type="number" style={INP} value={f[k]} onChange={e=>up(k,e.target.value)} placeholder="opcional"/></div>)}
+      </div>
+      <span style={LBL}>Tiempo</span>
+      <input style={INP} value={f.time} onChange={e=>up("time",e.target.value)} placeholder="Ej: 20 min"/>
+      <span style={LBL}>Ingredientes (uno por linea)</span>
+      <textarea style={{...INP,minHeight:90,resize:"vertical"}} value={f.ing} onChange={e=>up("ing",e.target.value)} placeholder={"Pollo - 180g\nEspinaca - 1 punado"}/>
+      <span style={LBL}>Preparacion</span>
+      <textarea style={{...INP,minHeight:70,resize:"vertical"}} value={f.prep} onChange={e=>up("prep",e.target.value)} placeholder="Describe los pasos..."/>
+      <button onClick={()=>ok&&onSave({...f,kcal:Number(f.kcal)||0,prot:Number(f.prot)||0,carbs:Number(f.carbs)||0,fat:Number(f.fat)||0,time:f.time||"- min",ing:f.ing.split("\n").map(s=>s.trim()).filter(Boolean)})} style={{width:"100%",background:ok?S.a:S.s3,color:ok?"#0d0f14":S.d,border:"none",borderRadius:10,padding:"13px",cursor:ok?"pointer":"default",fontSize:14,fontWeight:600,marginTop:16}}>
+        {ok?"Guardar receta":"Completa nombre, ingredientes y preparacion"}
+      </button>
+    </div>
+  </div></div>;
+}
+
+function Filters({bl,setBl,cs,setCs,subs,toast}){
+  const[nb,setNb]=useState("");const[nf,setNf]=useState("");const[nt,setNt]=useState("");const[nr,setNr]=useState("");const[sec,setSec]=useState("bl");
+  const allS=[...DS,...cs];
+  const addB=v=>{const t=v.trim();if(!t||bl.includes(t))return;setBl(p=>[...p,t]);setNb("");toast(t+" bloqueado");};
+  const addS=()=>{if(!nf.trim()||!nt.trim())return;setCs(p=>[...p,{from:nf.trim(),to:nt.trim(),reason:nr.trim()||"Personalizado"}]);setNf("");setNt("");setNr("");toast("Sustitucion agregada");};
+  return <div style={{padding:"14px 14px 40px"}}>
+    <div style={{display:"flex",gap:6,marginBottom:14}}>
+      <button onClick={()=>setSec("bl")} style={ps(sec==="bl",S.bl)}>Bloqueados ({bl.length})</button>
+      <button onClick={()=>setSec("su")} style={ps(sec==="su",S.a)}>Sustituciones ({allS.length})</button>
+    </div>
+    {sec==="bl"&&<div>
+      <div style={{background:S.s1,border:"1px solid rgba(255,255,255,0.06)",borderRadius:14,padding:14,marginBottom:12}}>
+        <div style={{display:"flex",gap:7,marginBottom:10}}>
+          <input value={nb} onChange={e=>setNb(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addB(nb)} placeholder="Bloquear ingrediente..." style={{...INP,flex:1}}/>
+          <button onClick={()=>addB(nb)} style={{background:"rgba(255,71,87,0.15)",border:"1px solid rgba(255,71,87,0.3)",color:S.bl,borderRadius:9,padding:"10px 15px",cursor:"pointer",fontSize:16,fontWeight:700}}>+</button>
+        </div>
+        <div style={{display:"flex",flexWrap:"wrap",gap:5,maxHeight:70,overflowY:"auto"}}>
+          {SUGS.filter(s=>!bl.includes(s)).map(s=><button key={s} onClick={()=>addB(s)} style={{background:S.s2,border:"1px solid rgba(255,255,255,0.06)",color:S.m,borderRadius:14,padding:"4px 10px",cursor:"pointer",fontSize:12,fontFamily:"inherit"}}>+ {s}</button>)}
+        </div>
+      </div>
+      {bl.length===0?<div style={{textAlign:"center",padding:"24px 0",color:S.d,fontSize:13}}>Sin ingredientes bloqueados</div>:
+      <div style={{display:"flex",flexDirection:"column",gap:6}}>
+        {bl.map(b=>{const sub=allS.find(s=>s.from.toLowerCase()===b.toLowerCase());return <div key={b} style={{background:S.s1,border:"1px solid rgba(255,71,87,0.2)",borderRadius:10,padding:"11px 13px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+          <div><span style={{fontSize:13,color:S.bl}}>X {b}</span>{sub?<span style={{fontSize:11,color:S.a,marginLeft:8}}>-&gt; {sub.to}</span>:<span style={{fontSize:11,color:"#ffd166",marginLeft:8}}>sin sustituto</span>}</div>
+          <button onClick={()=>setBl(p=>p.filter(x=>x!==b))} style={{background:"none",border:"none",color:S.d,cursor:"pointer",fontSize:20}}>x</button>
+        </div>;})}
+      </div>}
+    </div>}
+    {sec==="su"&&<div>
+      <div style={{background:S.s1,border:"1px solid rgba(255,255,255,0.06)",borderRadius:14,padding:14,marginBottom:12}}>
+        <div style={{fontSize:9,color:S.d,fontFamily:"monospace",textTransform:"uppercase",marginBottom:8}}>Nueva sustitucion</div>
+        <input value={nf} onChange={e=>setNf(e.target.value)} placeholder="Reemplazar..." style={{...INP,marginBottom:7}}/>
+        <input value={nt} onChange={e=>setNt(e.target.value)} placeholder="Por..." style={{...INP,marginBottom:7}}/>
+        <input value={nr} onChange={e=>setNr(e.target.value)} placeholder="Razon (opcional)" style={{...INP,marginBottom:10}}/>
+        <button onClick={addS} style={{width:"100%",background:"rgba(200,241,53,0.12)",border:"1px solid rgba(200,241,53,0.3)",color:S.a,borderRadius:9,padding:"10px",cursor:"pointer",fontSize:13,fontWeight:600}}>Agregar</button>
+      </div>
+      <div style={{display:"flex",flexDirection:"column",gap:6}}>
+        {[...cs.map(s=>({...s,c:true})),...DS.map(s=>({...s,c:false}))].map((s,i)=><div key={i} style={{background:S.s1,border:"1px solid "+(s.c?"rgba(200,241,53,0.15)":"rgba(255,255,255,0.05)"),borderRadius:10,padding:"10px 13px",display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+          <div><span style={{fontSize:12,color:S.bl}}>{s.from}</span><span style={{fontSize:12,color:S.m,margin:"0 6px"}}>&gt;</span><span style={{fontSize:12,color:S.a}}>{s.to}</span>{s.c&&<span style={{fontSize:10,color:S.a,marginLeft:6}}>tuya</span>}<div style={{fontSize:11,color:S.d,marginTop:2}}>{s.reason}</div></div>
+          {s.c&&<button onClick={()=>setCs(p=>p.filter((_,j)=>j!==i))} style={{background:"none",border:"none",color:S.d,cursor:"pointer",fontSize:18}}>x</button>}
+        </div>)}
+      </div>
+    </div>}
+  </div>;
+}
+
+function Recipes({bank,bl,subs,onAdd,onDel}){
+  const[ot,setOt]=useState("A");
+  return <div style={{padding:"14px 14px 40px"}}>
+    <button onClick={onAdd} style={{width:"100%",background:"rgba(200,241,53,0.12)",border:"1px solid rgba(200,241,53,0.3)",color:S.a,borderRadius:12,padding:"13px",cursor:"pointer",fontSize:14,fontWeight:600,marginBottom:14}}>+ Agregar mi receta</button>
+    <div style={{display:"flex",gap:6,marginBottom:12,overflowX:"auto"}}>
+      {TYPES.map(t=><button key={t} onClick={()=>setOt(t)} style={{...ps(ot===t,TC[t]),flexShrink:0}}>{TL[t]} ({bank[t].length})</button>)}
+    </div>
+    <div style={{display:"flex",flexDirection:"column",gap:7}}>
+      {bank[ot].map(m=>{const u=usable(m,bl,subs);const hs=m.ing.some(l=>bl.some(b=>l.toLowerCase().includes(b.toLowerCase())));return(
+        <div key={m.id} style={{background:S.s1,border:"1px solid rgba(255,255,255,0.06)",borderRadius:12,padding:"13px 14px",opacity:u?1:0.45}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:8}}>
+            <div style={{flex:1}}>
+              <div style={{fontSize:14,fontWeight:600,marginBottom:5}}>{m.name}{m.custom&&<span style={{fontSize:10,color:TC[ot],marginLeft:6}}>tuya</span>}{hs&&u&&<span style={{fontSize:10,color:S.a,marginLeft:6}}>sustituido</span>}{!u&&<span style={{fontSize:10,color:S.bl,marginLeft:6}}>bloqueado</span>}</div>
+              <div style={{display:"flex",gap:5,flexWrap:"wrap"}}><span style={mt(TC[ot])}>{m.kcal} kcal</span><span style={mt("#74b9ff")}>P: {m.prot}g</span><span style={mt(S.m)}>{m.time}</span></div>
+            </div>
+            {m.custom&&<button onClick={()=>onDel(ot,m.id)} style={{background:"rgba(255,107,107,0.1)",border:"1px solid rgba(255,107,107,0.2)",color:"#ff9e9e",borderRadius:12,padding:"5px 11px",cursor:"pointer",fontSize:12}}>Borrar</button>}
+          </div>
+        </div>
+      );})}
+    </div>
+  </div>;
+}
+
+function Shop({week,bank}){
+  const[items,setItems]=useState(()=>LS.get("sh7")||[]);
+  const[inp,setInp]=useState("");const[filter,setFilter]=useState("all");
+  useEffect(()=>LS.set("sh7",items),[items]);
+  const add=n=>{const v=n.trim();if(!v||items.find(i=>i.name.toLowerCase()===v.toLowerCase()))return;setItems(p=>[...p,{id:Date.now()+Math.random(),name:v,done:false}]);setInp("");};
+  const toggle=id=>setItems(p=>p.map(i=>i.id===id?{...i,done:!i.done}:i));
+  const remove=id=>setItems(p=>p.filter(i=>i.id!==id));
+  const gen=()=>{
+    const f=new Set();
+    week.forEach(d=>{if(d.cheat)return;TYPES.forEach(t=>{const m=bank[t]?.find(x=>x.id===d[t]);if(m)m.ing.forEach(ing=>{const b=ing.split("-")[0].trim();if(b)f.add(b);});});});
+    const ni=[...items];f.forEach(n=>{if(!ni.find(i=>i.name.toLowerCase()===n.toLowerCase()))ni.push({id:Date.now()+Math.random(),name:n,done:false});});
+    setItems(ni);
+  };
+  const shown=items.filter(i=>filter==="all"?true:filter==="p"?!i.done:i.done);
+  const dn=items.filter(i=>i.done).length;
+  const av=SUGS.filter(s=>!items.find(i=>i.name.toLowerCase()===s.toLowerCase()));
+  return <div style={{padding:"14px 14px 48px"}}>
+    <button onClick={gen} style={{width:"100%",background:"rgba(116,185,255,0.1)",border:"1px solid rgba(116,185,255,0.25)",color:"#74b9ff",borderRadius:12,padding:"12px",cursor:"pointer",fontSize:13,fontWeight:600,marginBottom:12}}>Generar desde mi semana</button>
+    <div style={{background:S.s1,border:"1px solid rgba(255,255,255,0.06)",borderRadius:14,padding:14,marginBottom:12}}>
+      <div style={{display:"flex",gap:7,marginBottom:9}}>
+        <input value={inp} onChange={e=>setInp(e.target.value)} onKeyDown={e=>e.key==="Enter"&&add(inp)} placeholder="Agregar item..." style={{...INP,flex:1}}/>
+        <button onClick={()=>add(inp)} style={{background:"rgba(200,241,53,0.15)",border:"1px solid rgba(200,241,53,0.3)",color:S.a,borderRadius:9,padding:"10px 16px",cursor:"pointer",fontSize:16,fontWeight:700}}>+</button>
+      </div>
+      <div style={{display:"flex",flexWrap:"wrap",gap:5,maxHeight:70,overflowY:"auto"}}>
+        {av.map(s=><button key={s} onClick={()=>add(s)} style={{background:S.s2,border:"1px solid rgba(255,255,255,0.06)",color:S.m,borderRadius:14,padding:"4px 10px",cursor:"pointer",fontSize:12,fontFamily:"inherit"}}>+ {s}</button>)}
+      </div>
+    </div>
+    {items.length>0&&<div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10,flexWrap:"wrap",gap:5}}>
+      <div style={{display:"flex",gap:5}}>
+        {[["all","Todo ("+items.length+")"],["p","Pend. ("+(items.length-dn)+")"],["d","Listo ("+dn+")"]].map(([fl,l])=><button key={fl} onClick={()=>setFilter(fl)} style={{background:filter===fl?"rgba(200,241,53,0.12)":S.s1,border:"1px solid "+(filter===fl?"rgba(200,241,53,0.3)":"rgba(255,255,255,0.06)"),color:filter===fl?S.a:S.m,borderRadius:14,padding:"5px 12px",cursor:"pointer",fontSize:12,fontFamily:"monospace"}}>{l}</button>)}
+      </div>
+      {dn>0&&<button onClick={()=>setItems(p=>p.filter(i=>!i.done))} style={{background:"rgba(255,107,107,0.1)",border:"1px solid rgba(255,107,107,0.2)",color:"#ff9e9e",borderRadius:14,padding:"5px 12px",cursor:"pointer",fontSize:12,fontFamily:"monospace"}}>Borrar listos</button>}
+    </div>}
+    <div style={{display:"flex",flexDirection:"column",gap:5}}>
+      {shown.length===0&&<div style={{textAlign:"center",padding:"24px 0",color:S.d,fontSize:13}}>{items.length===0?"Genera desde tu semana o agrega items":"Sin items aqui"}</div>}
+      {shown.map(item=><div key={item.id} style={{background:S.s1,border:"1px solid rgba(255,255,255,0.06)",borderRadius:10,padding:"11px 13px",display:"flex",alignItems:"center",gap:10}}>
+        <div onClick={()=>toggle(item.id)} style={{width:22,height:22,borderRadius:6,border:"2px solid "+(item.done?"#c8f135":"rgba(255,255,255,0.15)"),background:item.done?"rgba(200,241,53,0.18)":"transparent",cursor:"pointer",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,color:S.a}}>{item.done&&"v"}</div>
+        <span style={{flex:1,fontSize:14,color:item.done?S.d:S.t,textDecoration:item.done?"line-through":"none"}}>{item.name}</span>
+        <button onClick={()=>remove(item.id)} style={{background:"none",border:"none",color:S.d,cursor:"pointer",fontSize:20,padding:"0 2px"}}>x</button>
+      </div>)}
+    </div>
+  </div>;
+}
+
+function App(){
+  const[bank,setBank]=useState(()=>{const c=LS.get("cu7");if(!c)return BK;const m={D:[...BK.D],A:[...BK.A],C:[...BK.C],Col:[...BK.Col]};for(const t of TYPES)if(c[t])m[t]=[...m[t].filter(x=>!x.custom),...c[t]];return m;});
+  const[week,setWeek]=useState(()=>LS.get("wk7")||DW);
+  const[bl,setBl]=useState(()=>LS.get("bl7")||[]);
+  const[cs,setCs]=useState(()=>LS.get("cs7")||[]);
+  const[ak,setAk]=useState(()=>LS.get("apikey")||"");
+  const[tab,setTab]=useState("w");
+  const[dm,setDm]=useState(null);
+  const[pk,setPk]=useState(null);
+  const[toast,setToast]=useState(null);
+  const[sa,setSa]=useState(false);
+  const[sai,setSai]=useState(false);
+  const[sst,setSst]=useState(false);
+
+  useEffect(()=>LS.set("wk7",week),[week]);
+  useEffect(()=>{const c={D:[],A:[],C:[],Col:[]};for(const t of TYPES)c[t]=bank[t].filter(m=>m.custom);LS.set("cu7",c);},[bank]);
+  useEffect(()=>LS.set("bl7",bl),[bl]);
+  useEffect(()=>LS.set("cs7",cs),[cs]);
+
+  const allS=[...DS,...cs];
+  const showT=m=>{setToast(m);setTimeout(()=>setToast(null),2000);};
+  function gm(t,id){return bank[t]?.find(m=>m.id===id);}
+  function rd(){const r={};for(const t of TYPES){const u=bank[t].filter(m=>usable(m,bl,allS));r[t]=rand(u.length?u:bank[t]).id;}return{...r,cheat:false};}
+  const chM=(i,t,id)=>{setWeek(w=>w.map((d,j)=>j===i?{...d,[t]:id}:d));showT("Actualizado");};
+  const rdD=i=>{setWeek(w=>w.map((d,j)=>j===i?rd():d));showT("Dia aleatorizado");};
+  const rW=()=>{setWeek(DW.map(()=>rd()));showT("Semana aleatorizada");};
+  const tC=i=>setWeek(w=>w.map((d,j)=>j===i?{...d,cheat:!d.cheat}:d));
+  function addR(rec){const t=rec.type;const id=t+"-C"+Date.now().toString().slice(-5);const meal={...rec,id,custom:true};delete meal.type;setBank(b=>({...b,[t]:[...b[t],meal]}));showT("Receta guardada");setSa(false);}
+  function delR(t,id){setBank(b=>({...b,[t]:b[t].filter(m=>m.id!==id)}));setWeek(w=>w.map(d=>d[t]===id?{...d,[t]:BK[t][0].id}:d));showT("Receta eliminada");}
+  const ad=week.filter(d=>!d.cheat);
+  const avg=ad.length?Math.round(ad.reduce((s,d)=>s+TYPES.reduce((x,t)=>x+(gm(t,d[t])?.kcal||0),0),0)/ad.length):0;
+
+  return <div style={{background:S.bg,minHeight:"100vh",maxWidth:680,margin:"0 auto",color:S.t,paddingBottom:"env(safe-area-inset-bottom)"}}>
+    <div style={{padding:"max(28px,calc(env(safe-area-inset-top)+12px)) 16px 14px"}}>
+      <div style={{fontSize:10,color:S.a,fontFamily:"monospace",letterSpacing:"0.12em",textTransform:"uppercase",marginBottom:5}}>Plan semanal - Rodrigo</div>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",gap:8,marginBottom:10}}>
+        <div>
+          <div style={{fontSize:21,fontWeight:600,marginBottom:2}}>Mi semana</div>
+          <div style={{fontSize:12,color:S.m}}>{avg?avg+" kcal/dia":""}{bl.length>0?" - "+bl.length+" bloqueado"+(bl.length>1?"s":""):""}</div>
+        </div>
+        <div style={{display:"flex",gap:6}}>
+          <button onClick={rW} style={{background:"rgba(200,241,53,0.1)",border:"1px solid rgba(200,241,53,0.25)",color:S.a,borderRadius:14,padding:"8px 12px",cursor:"pointer",fontSize:13,fontFamily:"monospace"}}>Aleatoria</button>
+          <button onClick={()=>setSai(true)} style={{background:"rgba(162,155,254,0.12)",border:"1px solid rgba(162,155,254,0.3)",color:"#a29bfe",borderRadius:14,padding:"8px 12px",cursor:"pointer",fontSize:13,fontFamily:"monospace"}}>IA</button>
+          <button onClick={()=>setSst(true)} style={{background:S.s1,border:"1px solid rgba(255,255,255,0.07)",color:S.m,borderRadius:14,padding:"8px 12px",cursor:"pointer",fontSize:14}}>&#9881;</button>
+        </div>
+      </div>
+    </div>
+    <div style={{display:"flex",gap:6,padding:"0 16px 12px",borderBottom:"1px solid rgba(255,255,255,0.06)",overflowX:"auto"}}>
+      {[["w","Semana"],["r","Recetas"],["f","Filtros"],["s","Compras"]].map(([id,l])=><button key={id} onClick={()=>setTab(id)} style={{...ps(tab===id),flexShrink:0}}>{l}</button>)}
+    </div>
+    {tab==="w"&&<div style={{padding:"12px 12px 40px",display:"flex",flexDirection:"column",gap:7}}>
+      {week.map((day,i)=>{
+        const kc=day.cheat?null:TYPES.reduce((s,t)=>s+(gm(t,day[t])?.kcal||0),0);
+        const hs=!day.cheat&&TYPES.some(t=>{const m=gm(t,day[t]);return m?.ing.some(l=>bl.some(b=>l.toLowerCase().includes(b.toLowerCase())));});
+        return <div key={i} onClick={()=>setDm(i)} style={{background:day.cheat?"rgba(255,140,66,0.08)":S.s1,border:"1px solid "+(day.cheat?"rgba(255,140,66,0.3)":hs?"rgba(200,241,53,0.2)":"rgba(255,255,255,0.06)"),borderRadius:14,padding:"13px 14px",cursor:"pointer"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:day.cheat?0:9}}>
+            <div style={{display:"flex",alignItems:"center",gap:8}}>
+              <span style={{fontSize:15,fontWeight:600}}>{DAYS[i]}</span>
+              {day.cheat&&<span style={{fontSize:11,background:"rgba(255,140,66,0.18)",color:S.ch,borderRadius:10,padding:"2px 10px",fontFamily:"monospace"}}>dia libre</span>}
+              {hs&&!day.cheat&&<span style={{fontSize:11,background:"rgba(200,241,53,0.1)",color:S.a,borderRadius:10,padding:"2px 10px",fontFamily:"monospace"}}>sustituido</span>}
+            </div>
+            {!day.cheat&&<span style={{fontSize:12,color:Math.abs((kc||0)-2050)<150?S.a:"#ffd166",fontFamily:"monospace"}}>{kc} kcal</span>}
+          </div>
+          {!day.cheat&&<div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:5}}>
+            {TYPES.map(t=><div key={t} style={{background:TB[t],borderRadius:8,padding:"6px 9px"}}>
+              <div style={{fontSize:9,color:TC[t],fontFamily:"monospace",textTransform:"uppercase"}}>{TL[t]}</div>
+              <div style={{fontSize:12,color:S.t,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{gm(t,day[t])?.name||"-"}</div>
+            </div>)}
+          </div>}
+        </div>;
+      })}
+    </div>}
+    {tab==="r"&&<Recipes bank={bank} bl={bl} subs={allS} onAdd={()=>setSa(true)} onDel={delR}/>}
+    {tab==="f"&&<Filters bl={bl} setBl={setBl} cs={cs} setCs={setCs} subs={DS} toast={showT}/>}
+    {tab==="s"&&<Shop week={week} bank={bank}/>}
+    {dm!==null&&<DayM day={week[dm]} di={dm} bank={bank} bl={bl} subs={allS} onChange={chM} onRand={rdD} onCheat={tC} onPick={t=>setPk({type:t})} onClose={()=>setDm(null)}/>}
+    {pk&&dm!==null&&<Picker type={pk.type} meals={bank[pk.type]} cur={week[dm][pk.type]} bl={bl} subs={allS} onSel={id=>{chM(dm,pk.type,id);setPk(null);}} onClose={()=>setPk(null)}/>}
+    {sa&&<AddR onSave={addR} onClose={()=>setSa(false)}/>}
+    {sst&&<Settings ak={ak} setAk={k=>{setAk(k);LS.set("apikey",k);}} onClose={()=>setSst(false)}/>}
+    {sai&&<AIA bank={bank} week={week} bl={bl} subs={allS} ak={ak} onSave={addR} onClose={()=>setSai(false)} toast={showT}/>}
+    {toast&&<div style={{position:"fixed",bottom:"max(20px,env(safe-area-inset-bottom))",left:"50%",transform:"translateX(-50%)",background:"rgba(200,241,53,0.15)",border:"1px solid rgba(200,241,53,0.3)",color:S.a,borderRadius:16,padding:"9px 20px",fontSize:13,fontFamily:"monospace",zIndex:500,pointerEvents:"none",whiteSpace:"nowrap"}}>{toast}</div>}
+  </div>;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
+</script>
+</body>
+</html>
